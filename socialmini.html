@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SocialMini</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;
+  --surface:#13131a;
+  --surface2:#1c1c27;
+  --surface3:#252533;
+  --border:#2a2a3d;
+  --border2:#38384f;
+  --text:#f0f0f8;
+  --text2:#9898b8;
+  --text3:#5e5e7a;
+  --accent:#7c6af7;
+  --accent2:#9d8fff;
+  --accent-bg:rgba(124,106,247,0.12);
+  --accent-bg2:rgba(124,106,247,0.2);
+  --like:#f472b6;
+  --like-bg:rgba(244,114,182,0.12);
+  --green:#34d399;
+  --green-bg:rgba(52,211,153,0.1);
+  --red:#f87171;
+  --yellow:#fbbf24;
+  --r:12px;
+  --r2:8px;
+  --r3:20px;
+  --font:'DM Sans',sans-serif;
+  --font-head:'Syne',sans-serif;
+  --shadow:0 4px 24px rgba(0,0,0,0.4);
+}
+html{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh}
+body{display:flex;flex-direction:column;min-height:100vh}
+input,textarea,button,select{font-family:var(--font)}
+
+/* ── LAYOUT ── */
+#app{display:flex;min-height:100vh}
+#sidebar{
+  width:260px;flex-shrink:0;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  padding:24px 16px;
+}
+#main{flex:1;max-width:680px;border-right:1px solid var(--border);min-height:100vh}
+#rightbar{width:300px;flex-shrink:0;padding:24px 16px;display:flex;flex-direction:column;gap:16px}
+@media(max-width:1100px){#rightbar{display:none}}
+@media(max-width:780px){
+  #sidebar{position:fixed;left:0;top:0;z-index:100;transform:translateX(-100%);transition:.25s;width:240px}
+  #sidebar.open{transform:translateX(0)}
+  #app{flex-direction:column}
+  #main{max-width:100%;border:none}
+  #mob-bar{display:flex}
+}
+
+/* ── SIDEBAR ── */
+.logo{font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--text);letter-spacing:-0.5px;margin-bottom:32px;padding:0 8px;display:flex;align-items:center;gap:8px}
+.logo span{color:var(--accent)}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 12px;border-radius:var(--r2);
+  cursor:pointer;color:var(--text2);font-size:15px;font-weight:400;
+  transition:all .15s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left;
+}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent-bg);color:var(--accent2);font-weight:500}
+.nav-item svg{flex-shrink:0;opacity:.8}
+.nav-item.active svg{opacity:1}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:16px}
+.user-chip{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border-radius:var(--r2);cursor:pointer;transition:.15s;border:none;background:none;width:100%;text-align:left;
+}
+.user-chip:hover{background:var(--surface2)}
+.user-chip .uname{font-size:14px;font-weight:500;color:var(--text)}
+.user-chip .uhandle{font-size:12px;color:var(--text3)}
+
+/* ── MOBILE BAR ── */
+#mob-bar{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:99;
+  background:var(--surface);border-top:1px solid var(--border);
+  padding:8px 0 env(safe-area-inset-bottom,8px);
+  justify-content:space-around;
+}
+.mob-btn{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--text3);background:none;border:none;cursor:pointer;padding:4px 12px}
+.mob-btn.active{color:var(--accent)}
+
+/* ── TOPBAR ── */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(10,10,15,.85);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:16px 20px;display:flex;align-items:center;justify-content:space-between;
+}
+.topbar h2{font-family:var(--font-head);font-size:18px;font-weight:700}
+.topbar-left{display:flex;align-items:center;gap:12px}
+#mob-menu-btn{display:none;background:none;border:none;cursor:pointer;color:var(--text);padding:4px}
+@media(max-width:780px){#mob-menu-btn{display:flex}}
+
+/* ── AVATAR ── */
+.avatar{
+  border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:600;font-family:var(--font-head);letter-spacing:0;
+  background:linear-gradient(135deg,var(--accent),#a78bfa);color:#fff;
+}
+.av-xs{width:28px;height:28px;font-size:11px}
+.av-sm{width:36px;height:36px;font-size:14px}
+.av-md{width:44px;height:44px;font-size:17px}
+.av-lg{width:72px;height:72px;font-size:26px}
+.av-xl{width:96px;height:96px;font-size:34px}
+.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 18px;border-radius:var(--r3);font-size:14px;font-weight:500;
+  cursor:pointer;border:none;transition:all .15s;white-space:nowrap;
+}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#8f7dff;transform:translateY(-1px)}
+.btn-primary:active{transform:none}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+.btn-ghost:hover{background:var(--surface2);color:var(--text);border-color:var(--border2)}
+.btn-sm{padding:6px 14px;font-size:13px}
+.btn-follow{background:var(--text);color:var(--bg);font-weight:600}
+.btn-follow:hover{background:#d0d0e8}
+.btn-following{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+.btn-following:hover{background:var(--like-bg);color:var(--like);border-color:var(--like)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover{opacity:.9}
+
+/* ── PAGES ── */
+.page{display:none;flex-direction:column}
+.page.active{display:flex}
+
+/* ── AUTH PAGE ── */
+#auth-page{min-height:100vh;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
+.auth-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:40px;width:100%;max-width:420px;
+}
+.auth-logo{font-family:var(--font-head);font-size:28px;font-weight:800;text-align:center;margin-bottom:8px}
+.auth-logo span{color:var(--accent)}
+.auth-sub{text-align:center;color:var(--text2);font-size:14px;margin-bottom:32px}
+.auth-tabs{display:flex;background:var(--surface2);border-radius:var(--r2);padding:4px;gap:4px;margin-bottom:24px}
+.auth-tab{flex:1;padding:8px;border-radius:6px;border:none;background:none;color:var(--text2);font-size:14px;font-weight:500;cursor:pointer;transition:.15s;font-family:var(--font)}
+.auth-tab.active{background:var(--surface3);color:var(--text)}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;color:var(--text2);margin-bottom:6px;font-weight:500}
+.form-group input,.form-group textarea,.form-group select{
+  width:100%;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--r2);color:var(--text);font-size:14px;outline:none;transition:.15s;
+}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--accent);background:var(--surface3)}
+.form-group textarea{resize:vertical;min-height:80px;line-height:1.5}
+.auth-switch{text-align:center;font-size:13px;color:var(--text3);margin-top:16px}
+.auth-switch a{color:var(--accent2);cursor:pointer;text-decoration:none}
+.auth-switch a:hover{text-decoration:underline}
+.form-error{color:var(--red);font-size:12px;margin-top:4px}
+
+/* ── COMPOSE BOX ── */
+.compose-box{
+  border-bottom:1px solid var(--border);padding:20px;
+  display:flex;gap:14px;align-items:flex-start;
+}
+.compose-box textarea{
+  flex:1;background:transparent;border:none;color:var(--text);font-size:16px;
+  resize:none;outline:none;line-height:1.5;min-height:56px;max-height:200px;
+}
+.compose-box textarea::placeholder{color:var(--text3)}
+.compose-actions{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--border)}
+.compose-tools{display:flex;gap:8px}
+.compose-tool{background:none;border:none;color:var(--accent2);cursor:pointer;padding:6px;border-radius:6px;transition:.15s;display:flex;align-items:center}
+.compose-tool:hover{background:var(--accent-bg)}
+.char-count{font-size:13px;color:var(--text3)}
+.char-count.warn{color:var(--yellow)}
+.char-count.over{color:var(--red)}
+
+/* ── POST CARD ── */
+.post-card{
+  border-bottom:1px solid var(--border);padding:20px;
+  display:flex;gap:14px;transition:.1s;cursor:pointer;
+}
+.post-card:hover{background:rgba(255,255,255,.015)}
+.post-body{flex:1;min-width:0}
+.post-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.post-header-left{display:flex;align-items:center;gap:8px}
+.post-name{font-weight:600;font-size:15px;color:var(--text)}
+.post-handle{font-size:13px;color:var(--text3)}
+.post-time{font-size:12px;color:var(--text3)}
+.post-text{font-size:15px;line-height:1.6;color:var(--text);margin-bottom:14px;word-break:break-word}
+.post-image{width:100%;border-radius:var(--r);margin-bottom:14px;max-height:400px;object-fit:cover}
+.post-actions{display:flex;gap:24px}
+.post-action{
+  display:flex;align-items:center;gap:6px;
+  font-size:13px;color:var(--text3);background:none;border:none;cursor:pointer;
+  padding:4px 0;border-radius:4px;transition:.15s;
+}
+.post-action:hover{color:var(--accent2)}
+.post-action.liked{color:var(--like)}
+.post-action.liked svg{fill:var(--like)}
+.post-action.commented{color:var(--accent2)}
+.post-more{background:none;border:none;color:var(--text3);cursor:pointer;padding:4px 8px;border-radius:6px;transition:.15s}
+.post-more:hover{background:var(--surface2);color:var(--text)}
+
+/* ── FEED TABS ── */
+.feed-tabs{display:flex;border-bottom:1px solid var(--border)}
+.feed-tab{flex:1;padding:16px;background:none;border:none;color:var(--text2);font-size:15px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;transition:.15s;font-family:var(--font)}
+.feed-tab.active{color:var(--text);border-bottom-color:var(--accent)}
+.feed-tab:hover:not(.active){background:rgba(255,255,255,.03)}
+
+/* ── PROFILE PAGE ── */
+.profile-banner{
+  height:160px;background:linear-gradient(135deg,#2d1f6e 0%,#1a1a3e 50%,#0f0f20 100%);
+  position:relative;flex-shrink:0;
+}
+.profile-info{padding:0 20px 20px}
+.profile-avatar-wrap{margin-top:-48px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end}
+.profile-name{font-family:var(--font-head);font-size:20px;font-weight:700}
+.profile-handle{font-size:14px;color:var(--text3);margin:2px 0 10px}
+.profile-bio{font-size:14px;color:var(--text2);line-height:1.5;margin-bottom:14px;max-width:500px}
+.profile-stats{display:flex;gap:24px;margin-bottom:16px}
+.profile-stat{text-align:center}
+.profile-stat .num{font-family:var(--font-head);font-size:18px;font-weight:700}
+.profile-stat .lbl{font-size:12px;color:var(--text3)}
+.profile-tabs{display:flex;border-bottom:1px solid var(--border)}
+
+/* ── COMMENT ── */
+.comment{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}
+.comment:last-child{border-bottom:none}
+.comment-body{flex:1}
+.comment-header{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.comment-name{font-size:14px;font-weight:600}
+.comment-handle{font-size:12px;color:var(--text3)}
+.comment-text{font-size:14px;color:var(--text);line-height:1.5}
+.comment-action{background:none;border:none;color:var(--text3);cursor:pointer;font-size:12px;padding:2px 4px;display:flex;align-items:center;gap:4px;margin-top:6px;transition:.15s}
+.comment-action:hover{color:var(--like)}
+.comment-action.liked{color:var(--like)}
+
+/* ── MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:.2s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  width:100%;max-width:580px;max-height:90vh;overflow-y:auto;
+  transform:translateY(20px);transition:.2s;
+}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1}
+.modal-title{font-family:var(--font-head);font-size:16px;font-weight:700}
+.modal-close{background:none;border:none;color:var(--text2);cursor:pointer;padding:6px;border-radius:8px;transition:.15s;display:flex}
+.modal-close:hover{background:var(--surface2)}
+.modal-body{padding:20px}
+
+/* ── RIGHT SIDEBAR ── */
+.widget{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.widget-title{font-family:var(--font-head);font-size:14px;font-weight:700;color:var(--text);margin-bottom:14px}
+.suggest-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.suggest-info{flex:1;min-width:0}
+.suggest-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.suggest-handle{font-size:11px;color:var(--text3)}
+
+/* ── SEARCH ── */
+.search-box{position:relative;margin:16px}
+.search-box input{
+  width:100%;padding:10px 16px 10px 40px;
+  background:var(--surface2);border:1px solid var(--border);border-radius:var(--r3);
+  color:var(--text);font-size:14px;outline:none;transition:.15s;
+}
+.search-box input:focus{border-color:var(--accent);background:var(--surface3)}
+.search-box svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none}
+
+/* ── NOTIFICATIONS ── */
+.notif{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}
+.notif-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.notif-icon.like{background:var(--like-bg);color:var(--like)}
+.notif-icon.follow{background:var(--accent-bg);color:var(--accent2)}
+.notif-icon.comment{background:var(--green-bg);color:var(--green)}
+.notif-text{flex:1;font-size:14px;color:var(--text);line-height:1.4}
+.notif-text strong{color:var(--text);font-weight:600}
+.notif-time{font-size:12px;color:var(--text3);flex-shrink:0}
+
+/* ── MISC ── */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;color:var(--text3);text-align:center;gap:12px}
+.empty-state svg{opacity:.3}
+.empty-state p{font-size:15px}
+.empty-state small{font-size:13px}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:var(--r3);font-size:11px;font-weight:600}
+.badge-accent{background:var(--accent-bg);color:var(--accent2)}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.loading{display:flex;align-items:center;justify-content:center;padding:40px;color:var(--text3);gap:8px}
+.spinner{width:20px;height:20px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast-container{position:fixed;top:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{
+  background:var(--surface3);border:1px solid var(--border2);border-radius:var(--r2);
+  padding:12px 16px;font-size:14px;color:var(--text);pointer-events:all;
+  transform:translateX(120%);transition:.3s cubic-bezier(.34,1.56,.64,1);min-width:220px;
+}
+.toast.show{transform:translateX(0)}
+.toast.success{border-color:var(--green);color:var(--green)}
+.toast.error{border-color:var(--red);color:var(--red)}
+.dropdown{
+  position:absolute;right:0;top:100%;margin-top:4px;
+  background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r2);
+  min-width:160px;z-index:50;overflow:hidden;box-shadow:var(--shadow);
+}
+.dropdown-item{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:14px;color:var(--text2);cursor:pointer;border:none;background:none;width:100%;text-align:left;transition:.1s;font-family:var(--font)}
+.dropdown-item:hover{background:var(--surface3);color:var(--text)}
+.dropdown-item.danger{color:var(--red)}
+.dropdown-item.danger:hover{background:rgba(248,113,113,.1)}
+.relative{position:relative}
+.post-card-expanded{padding:20px;border-bottom:1px solid var(--border)}
+.tag{display:inline-block;padding:3px 10px;border-radius:var(--r3);font-size:12px;margin:2px;cursor:pointer;background:var(--accent-bg);color:var(--accent2);transition:.15s}
+.tag:hover{background:var(--accent-bg2)}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- AUTH PAGE -->
+<div id="auth-page" class="page active" style="display:flex">
+  <div class="auth-card">
+    <div class="auth-logo">Social<span>Mini</span></div>
+    <p class="auth-sub">Connect, share, and discover</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Join</button>
+    </div>
+    <!-- LOGIN FORM -->
+    <div id="login-form">
+      <div class="form-group">
+        <label>Username or Email</label>
+        <input type="text" id="login-user" placeholder="e.g. john or john@email.com" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="Your password" autocomplete="current-password">
+        <div class="form-error" id="login-err"></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="doLogin()">Sign In</button>
+    </div>
+    <!-- REGISTER FORM -->
+    <div id="register-form" style="display:none">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="reg-name" placeholder="Your full name" autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="reg-user" placeholder="e.g. john_doe" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="you@example.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="reg-pass" placeholder="Min 6 characters" autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label>Bio <small style="color:var(--text3)">(optional)</small></label>
+        <textarea id="reg-bio" placeholder="Tell us about yourself..."></textarea>
+      </div>
+      <div class="form-error" id="reg-err"></div>
+      <button class="btn btn-primary" style="width:100%" onclick="doRegister()">Create Account</button>
+    </div>
+    <div class="auth-switch">Demo? <a onclick="loginDemo()">Use demo account</a></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app" class="page" style="display:none;flex-direction:row;min-height:100vh">
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div class="logo">Social<span>Mini</span></div>
+    <button class="nav-item active" id="nav-home" onclick="navigate('home')">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </button>
+    <button class="nav-item" id="nav-explore" onclick="navigate('explore')">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Explore
+    </button>
+    <button class="nav-item" id="nav-notifications" onclick="navigate('notifications')">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+      Notifications
+      <span id="notif-badge" style="margin-left:auto;background:var(--accent);color:#fff;font-size:11px;font-weight:600;min-width:18px;height:18px;border-radius:9px;display:none;align-items:center;justify-content:center;padding:0 4px"></span>
+    </button>
+    <button class="nav-item" id="nav-profile" onclick="navigate('profile')">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile
+    </button>
+    <button class="nav-item" id="nav-bookmarks" onclick="navigate('bookmarks')">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+      Bookmarks
+    </button>
+    <div class="sidebar-bottom">
+      <button class="user-chip" id="sidebar-user" onclick="navigate('profile')">
+        <div class="avatar av-sm" id="sidebar-avatar"></div>
+        <div>
+          <div class="uname" id="sidebar-name"></div>
+          <div class="uhandle" id="sidebar-handle"></div>
+        </div>
+      </button>
+      <button class="nav-item" style="color:var(--red);margin-top:4px" onclick="doLogout()">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main id="main">
+    <!-- HOME FEED -->
+    <section id="page-home" class="page active">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button id="mob-menu-btn" onclick="toggleSidebar()">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h2>Home</h2>
+        </div>
+      </div>
+      <div class="feed-tabs">
+        <button class="feed-tab active" id="tab-for-you" onclick="switchFeed('for-you')">For You</button>
+        <button class="feed-tab" id="tab-following" onclick="switchFeed('following')">Following</button>
+      </div>
+      <!-- Compose -->
+      <div class="compose-box">
+        <div class="avatar av-md" id="compose-avatar"></div>
+        <textarea id="compose-text" placeholder="What's on your mind?" rows="2" oninput="onComposeInput()" onkeydown="if(event.ctrlKey&&event.key==='Enter')submitPost()"></textarea>
+      </div>
+      <div class="compose-actions">
+        <div class="compose-tools">
+          <button class="compose-tool" title="Image" onclick="document.getElementById('post-img-input').click()">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </button>
+          <input type="file" id="post-img-input" accept="image/*" style="display:none" onchange="onImageSelect(event)">
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span class="char-count" id="char-count">280</span>
+          <button class="btn btn-primary btn-sm" onclick="submitPost()">Post</button>
+        </div>
+      </div>
+      <div id="img-preview" style="display:none;padding:0 20px 12px">
+        <div style="position:relative;display:inline-block">
+          <img id="img-preview-img" style="max-height:200px;border-radius:var(--r);display:block">
+          <button onclick="clearImage()" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,.7);border:none;color:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer;display:flex;align-items:center;justify-content:center">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="feed-container"></div>
+    </section>
+
+    <!-- EXPLORE -->
+    <section id="page-explore" class="page">
+      <div class="topbar"><div class="topbar-left"><button id="mob-menu-btn2" onclick="toggleSidebar()" style="display:none;background:none;border:none;cursor:pointer;color:var(--text)"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button><h2>Explore</h2></div></div>
+      <div class="search-box">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-input" placeholder="Search posts and users..." oninput="doSearch()" autocomplete="off">
+      </div>
+      <div id="explore-container"></div>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    <section id="page-notifications" class="page">
+      <div class="topbar"><div class="topbar-left"><h2>Notifications</h2></div><button class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark all read</button></div>
+      <div id="notif-container" style="padding:0 20px"></div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="page-profile" class="page">
+      <div id="profile-content"></div>
+    </section>
+
+    <!-- BOOKMARKS -->
+    <section id="page-bookmarks" class="page">
+      <div class="topbar"><div class="topbar-left"><h2>Bookmarks</h2></div></div>
+      <div id="bookmarks-container"></div>
+    </section>
+  </main>
+
+  <!-- RIGHT SIDEBAR -->
+  <aside id="rightbar">
+    <div class="widget">
+      <div class="widget-title">Who to follow</div>
+      <div id="suggestions-container"></div>
+      <a style="font-size:13px;color:var(--accent2);cursor:pointer" onclick="navigate('explore')">Show more</a>
+    </div>
+    <div class="widget">
+      <div class="widget-title">Trending</div>
+      <div id="trending-container"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- POST MODAL (thread view) -->
+<div class="modal-overlay" id="post-modal">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal('post-modal')">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="modal-title">Thread</div>
+      <div style="width:30px"></div>
+    </div>
+    <div id="post-modal-body" class="modal-body" style="padding:0"></div>
+  </div>
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div class="modal-overlay" id="edit-profile-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal('edit-profile-modal')">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="modal-title">Edit Profile</div>
+      <button class="btn btn-primary btn-sm" onclick="saveProfile()">Save</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Display Name</label><input type="text" id="edit-name"></div>
+      <div class="form-group"><label>Bio</label><textarea id="edit-bio" rows="3"></textarea></div>
+      <div class="form-group"><label>Location</label><input type="text" id="edit-location" placeholder="e.g. New York, NY"></div>
+      <div class="form-group"><label>Website</label><input type="text" id="edit-website" placeholder="https://"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE BOTTOM BAR -->
+<div id="mob-bar">
+  <button class="mob-btn active" id="mob-home" onclick="navigate('home')">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Home
+  </button>
+  <button class="mob-btn" id="mob-explore" onclick="navigate('explore')">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Explore
+  </button>
+  <button class="mob-btn" id="mob-notifications" onclick="navigate('notifications')">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>Notifs
+  </button>
+  <button class="mob-btn" id="mob-profile" onclick="navigate('profile')">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile
+  </button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  DATABASE (localStorage-backed)
+// ═══════════════════════════════════════════════
+const DB = {
+  get(k){try{return JSON.parse(localStorage.getItem('sm_'+k))||null}catch{return null}},
+  set(k,v){localStorage.setItem('sm_'+k,JSON.stringify(v))},
+  del(k){localStorage.removeItem('sm_'+k)}
+};
+
+function getUsers(){return DB.get('users')||[]}
+function getPosts(){return DB.get('posts')||[]}
+function getFollows(){return DB.get('follows')||[]}
+function getComments(){return DB.get('comments')||[]}
+function getLikes(){return DB.get('likes')||[]}
+function getNotifications(){return DB.get('notifications')||[]}
+function getBookmarks(){return DB.get('bookmarks')||[]}
+
+function saveUsers(d){DB.set('users',d)}
+function savePosts(d){DB.set('posts',d)}
+function saveFollows(d){DB.set('follows',d)}
+function saveComments(d){DB.set('comments',d)}
+function saveLikes(d){DB.set('likes',d)}
+function saveNotifications(d){DB.set('notifications',d)}
+function saveBookmarks(d){DB.set('bookmarks',d)}
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function now(){return Date.now()}
+
+// ═══════════════════════════════════════════════
+//  SEED DATA
+// ═══════════════════════════════════════════════
+function seedIfNeeded(){
+  if(getUsers().length>0)return;
+  const users=[
+    {id:'u1',username:'alex_dev',email:'alex@demo.com',password:'demo123',name:'Alex Chen',bio:'Full-stack dev | Open source enthusiast | Building cool stuff 🚀',location:'San Francisco, CA',website:'https://alexchen.dev',createdAt:now()-864000000},
+    {id:'u2',username:'maya_design',email:'maya@demo.com',password:'demo123',name:'Maya Patel',bio:'UI/UX Designer | Figma addict | Coffee-powered creativity ☕',location:'New York, NY',website:'',createdAt:now()-720000000},
+    {id:'u3',username:'chris_codes',email:'chris@demo.com',password:'demo123',name:'Chris Taylor',bio:'Backend engineer | Python & Go | Making servers go brrrr 🖥️',location:'Austin, TX',website:'https://chris.io',createdAt:now()-600000000},
+    {id:'u4',username:'sara_writes',email:'sara@demo.com',password:'demo123',name:'Sara Kim',bio:'Tech blogger & Developer advocate | Turning complexity into clarity ✍️',location:'Seattle, WA',website:'https://sarawrites.com',createdAt:now()-480000000},
+  ];
+  saveUsers(users);
+
+  const posts=[
+    {id:'p1',userId:'u1',text:'Just shipped a major feature after 3 weeks of work. The feeling of seeing it live is indescribable 🎉 Remember: progress > perfection.',image:'',createdAt:now()-7200000},
+    {id:'p2',userId:'u2',text:'Hot take: Most apps fail because of poor UX, not bad code. Invest in design from day one. Your users will thank you.',image:'',createdAt:now()-14400000},
+    {id:'p3',userId:'u3',text:'Spent 2 hours debugging only to find I had a typo in a variable name. This is fine. Everything is fine. 🔥',image:'',createdAt:now()-21600000},
+    {id:'p4',userId:'u4',text:'Writing tip: The best technical blog posts explain one concept really well, not ten concepts poorly. Focus = clarity.',image:'',createdAt:now()-28800000},
+    {id:'p5',userId:'u1',text:'What tech stack are you using in 2025? I\'ve been loving TypeScript + Next.js + tRPC. Game changer combo.',image:'',createdAt:now()-36000000},
+    {id:'p6',userId:'u2',text:'Dark mode isn\'t just a preference — it\'s an accessibility feature. Please, please make your apps support it properly.',image:'',createdAt:now()-43200000},
+    {id:'p7',userId:'u3',text:'Reminder that the best code is the code you don\'t write. Every line is a liability. Solve the problem with the least complexity possible.',image:'',createdAt:now()-50400000},
+    {id:'p8',userId:'u4',text:'Just published a new blog post: "10 Things I Wish I Knew Before Starting My Tech Career" — link in bio! 🙌',image:'',createdAt:now()-57600000},
+  ];
+  savePosts(posts);
+
+  const follows=[
+    {followerId:'u1',followingId:'u2',createdAt:now()-500000},
+    {followerId:'u1',followingId:'u3',createdAt:now()-400000},
+    {followerId:'u2',followingId:'u1',createdAt:now()-300000},
+    {followerId:'u3',followingId:'u1',createdAt:now()-200000},
+    {followerId:'u4',followingId:'u1',createdAt:now()-100000},
+  ];
+  saveFollows(follows);
+
+  const comments=[
+    {id:'c1',postId:'p1',userId:'u2',text:'Congrats! That feeling never gets old 🎊',createdAt:now()-7000000},
+    {id:'c2',postId:'p1',userId:'u3',text:'Well done! What was the hardest part?',createdAt:now()-6800000},
+    {id:'c3',postId:'p2',userId:'u1',text:'100% agree. UX debt is just as real as tech debt.',createdAt:now()-14000000},
+    {id:'c4',postId:'p3',userId:'u4',text:'I felt this in my soul 😂 Been there so many times',createdAt:now()-21000000},
+    {id:'c5',postId:'p5',userId:'u2',text:'Using the same stack! tRPC is so underrated.',createdAt:now()-35000000},
+  ];
+  saveComments(comments);
+
+  const likes=[
+    {postId:'p1',userId:'u2'},{postId:'p1',userId:'u3'},{postId:'p1',userId:'u4'},
+    {postId:'p2',userId:'u1'},{postId:'p2',userId:'u3'},
+    {postId:'p3',userId:'u1'},{postId:'p3',userId:'u2'},{postId:'p3',userId:'u4'},
+    {postId:'p4',userId:'u1'},{postId:'p4',userId:'u2'},
+    {postId:'p5',userId:'u2'},{postId:'p5',userId:'u3'},
+    {postId:'p6',userId:'u1'},{postId:'p6',userId:'u3'},
+    {postId:'p7',userId:'u4'},
+    {postId:'p8',userId:'u1'},{postId:'p8',userId:'u2'},
+  ];
+  saveLikes(likes);
+  saveNotifications([]);
+  saveBookmarks([]);
+}
+
+// ═══════════════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════════════
+let currentUser = null;
+let selectedImage = null;
+let currentFeed = 'for-you';
+let currentProfileId = null;
+
+function hashPassword(p){
+  // simple hash for demo (not cryptographically secure)
+  let h=0;for(let i=0;i<p.length;i++){h=(Math.imul(31,h)+p.charCodeAt(i))|0}
+  return h.toString(16);
+}
+
+function doLogin(){
+  const u=document.getElementById('login-user').value.trim();
+  const p=document.getElementById('login-pass').value;
+  const err=document.getElementById('login-err');
+  err.textContent='';
+  if(!u||!p){err.textContent='Please fill in all fields.';return}
+  const users=getUsers();
+  const user=users.find(x=>x.username===u||x.email===u);
+  if(!user||user.password!==p){err.textContent='Invalid username/email or password.';return}
+  loginAs(user);
+}
+
+function doRegister(){
+  const name=document.getElementById('reg-name').value.trim();
+  const username=document.getElementById('reg-user').value.trim().toLowerCase();
+  const email=document.getElementById('reg-email').value.trim().toLowerCase();
+  const pass=document.getElementById('reg-pass').value;
+  const bio=document.getElementById('reg-bio').value.trim();
+  const err=document.getElementById('reg-err');
+  err.textContent='';
+  if(!name||!username||!email||!pass){err.textContent='Please fill in all required fields.';return}
+  if(pass.length<6){err.textContent='Password must be at least 6 characters.';return}
+  if(!/^[a-z0-9_]+$/.test(username)){err.textContent='Username may only contain letters, numbers, and underscores.';return}
+  const users=getUsers();
+  if(users.find(x=>x.username===username)){err.textContent='Username already taken.';return}
+  if(users.find(x=>x.email===email)){err.textContent='Email already registered.';return}
+  const user={id:uid(),username,email,password:pass,name,bio,location:'',website:'',createdAt:now()};
+  users.push(user);saveUsers(users);
+  loginAs(user);
+  showToast('Welcome to SocialMini, '+name+'! 🎉','success');
+}
+
+function loginDemo(){
+  seedIfNeeded();
+  const users=getUsers();
+  loginAs(users[0]);
+  showToast('Logged in as Alex Chen (demo)','success');
+}
+
+function loginAs(user){
+  currentUser=user;
+  DB.set('session',user.id);
+  showApp();
+}
+
+function doLogout(){
+  currentUser=null;
+  DB.del('session');
+  document.getElementById('auth-page').style.display='flex';
+  document.getElementById('auth-page').classList.add('active');
+  document.getElementById('main-app').style.display='none';
+  document.getElementById('main-app').classList.remove('active');
+}
+
+function switchAuthTab(tab){
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>{
+    t.classList.toggle('active',i===(tab==='login'?0:1));
+  });
+  document.getElementById('login-form').style.display=tab==='login'?'':'none';
+  document.getElementById('register-form').style.display=tab==='register'?'':'none';
+}
+
+function showApp(){
+  seedIfNeeded();
+  document.getElementById('auth-page').style.display='none';
+  document.getElementById('auth-page').classList.remove('active');
+  document.getElementById('main-app').style.display='flex';
+  document.getElementById('main-app').classList.add('active');
+  updateSidebar();
+  navigate('home');
+  updateNotifBadge();
+  renderSuggestions();
+  renderTrending();
+}
+
+function updateSidebar(){
+  const u=currentUser;
+  setAvatar(document.getElementById('sidebar-avatar'),u);
+  document.getElementById('sidebar-name').textContent=u.name;
+  document.getElementById('sidebar-handle').textContent='@'+u.username;
+  setAvatar(document.getElementById('compose-avatar'),u);
+}
+
+// ═══════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════
+function navigate(page,userId){
+  // update nav active states
+  ['home','explore','notifications','profile','bookmarks'].forEach(p=>{
+    document.getElementById('nav-'+p)?.classList.toggle('active',p===page);
+    document.getElementById('mob-'+p)?.classList.toggle('active',p===page);
+  });
+  // show correct section
+  document.querySelectorAll('#main > section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('page-'+page)?.classList.add('active');
+  
+  if(page==='home')renderFeed();
+  else if(page==='explore')renderExplore();
+  else if(page==='notifications')renderNotifications();
+  else if(page==='profile'){currentProfileId=userId||currentUser.id;renderProfile(currentProfileId);}
+  else if(page==='bookmarks')renderBookmarks();
+  
+  // close mobile sidebar
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════════
+//  AVATAR HELPER
+// ═══════════════════════════════════════════════
+const avatarColors=[
+  ['#7c6af7','#a78bfa'],['#ec4899','#f472b6'],['#14b8a6','#2dd4bf'],
+  ['#f59e0b','#fbbf24'],['#3b82f6','#60a5fa'],['#10b981','#34d399'],
+];
+function userColor(id){
+  let n=0;for(const c of id)n+=c.charCodeAt(0);
+  return avatarColors[n%avatarColors.length];
+}
+function initials(name){
+  return name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+}
+function setAvatar(el,user){
+  const [c1,c2]=userColor(user.id);
+  el.style.background=`linear-gradient(135deg,${c1},${c2})`;
+  el.textContent=initials(user.name);
+}
+function avatarHTML(user,size='sm'){
+  const [c1,c2]=userColor(user.id);
+  return `<div class="avatar av-${size}" style="background:linear-gradient(135deg,${c1},${c2})">${initials(user.name)}</div>`;
+}
+
+// ═══════════════════════════════════════════════
+//  TIME HELPER
+// ═══════════════════════════════════════════════
+function timeAgo(ts){
+  const d=(now()-ts)/1000;
+  if(d<60)return 'just now';
+  if(d<3600)return Math.floor(d/60)+'m';
+  if(d<86400)return Math.floor(d/3600)+'h';
+  if(d<604800)return Math.floor(d/86400)+'d';
+  return new Date(ts).toLocaleDateString('en',{month:'short',day:'numeric'});
+}
+
+// ═══════════════════════════════════════════════
+//  POST COMPOSE
+// ═══════════════════════════════════════════════
+function onComposeInput(){
+  const t=document.getElementById('compose-text');
+  const n=280-t.value.length;
+  const el=document.getElementById('char-count');
+  el.textContent=n;
+  el.className='char-count'+(n<20?' warn':'')+(n<0?' over':'');
+  t.style.height='auto';t.style.height=t.scrollHeight+'px';
+}
+
+function onImageSelect(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    selectedImage=ev.target.result;
+    document.getElementById('img-preview-img').src=selectedImage;
+    document.getElementById('img-preview').style.display='block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearImage(){
+  selectedImage=null;
+  document.getElementById('img-preview').style.display='none';
+  document.getElementById('post-img-input').value='';
+}
+
+function submitPost(){
+  const text=document.getElementById('compose-text').value.trim();
+  if(!text&&!selectedImage){showToast('Write something first!','error');return}
+  if(text.length>280){showToast('Post too long!','error');return}
+  const posts=getPosts();
+  const post={id:uid(),userId:currentUser.id,text,image:selectedImage||'',createdAt:now()};
+  posts.unshift(post);savePosts(posts);
+  document.getElementById('compose-text').value='';
+  document.getElementById('char-count').textContent='280';
+  clearImage();
+  renderFeed();
+  showToast('Posted! ✨','success');
+}
+
+// ═══════════════════════════════════════════════
+//  FEED
+// ═══════════════════════════════════════════════
+function switchFeed(t){
+  currentFeed=t;
+  document.getElementById('tab-for-you').classList.toggle('active',t==='for-you');
+  document.getElementById('tab-following').classList.toggle('active',t==='following');
+  renderFeed();
+}
+
+function renderFeed(){
+  const container=document.getElementById('feed-container');
+  let posts=getPosts().sort((a,b)=>b.createdAt-a.createdAt);
+  if(currentFeed==='following'){
+    const follows=getFollows().filter(f=>f.followerId===currentUser.id).map(f=>f.followingId);
+    follows.push(currentUser.id);
+    posts=posts.filter(p=>follows.includes(p.userId));
+  }
+  if(posts.length===0){
+    container.innerHTML=`<div class="empty-state"><svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><p>No posts yet</p><small>${currentFeed==='following'?'Follow people to see their posts here':'Be the first to post!'}</small></div>`;
+    return;
+  }
+  container.innerHTML=posts.map(p=>renderPostCard(p)).join('');
+}
+
+function renderPostCard(post,expanded=false){
+  const users=getUsers();
+  const author=users.find(u=>u.id===post.userId);
+  if(!author)return'';
+  const likes=getLikes().filter(l=>l.postId===post.id);
+  const comments=getComments().filter(c=>c.postId===post.id);
+  const isLiked=likes.some(l=>l.userId===currentUser.id);
+  const isBookmarked=getBookmarks().some(b=>b.postId===post.id&&b.userId===currentUser.id);
+  const isOwn=post.userId===currentUser.id;
+  const cls=expanded?'post-card-expanded':'post-card';
+  return`<div class="${cls}" id="post-${post.id}">
+    <div onclick="viewProfile('${author.id}')">${avatarHTML(author,'sm')}</div>
+    <div class="post-body">
+      <div class="post-header">
+        <div class="post-header-left">
+          <span class="post-name" onclick="viewProfile('${author.id}')" style="cursor:pointer">${esc(author.name)}</span>
+          <span class="post-handle">@${author.username}</span>
+          <span class="post-time">· ${timeAgo(post.createdAt)}</span>
+        </div>
+        <div class="relative">
+          <button class="post-more" onclick="togglePostMenu('${post.id}',event)">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+          </button>
+          <div class="dropdown" id="menu-${post.id}" style="display:none">
+            <button class="dropdown-item" onclick="bookmarkPost('${post.id}');closeMenus()">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+              ${isBookmarked?'Remove bookmark':'Bookmark'}
+            </button>
+            <button class="dropdown-item" onclick="copyLink('${post.id}');closeMenus()">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+              Copy link
+            </button>
+            ${isOwn?`<button class="dropdown-item danger" onclick="deletePost('${post.id}');closeMenus()">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/></svg>
+              Delete post
+            </button>`:''}
+          </div>
+        </div>
+      </div>
+      ${post.text?`<div class="post-text" onclick="openPost('${post.id}')">${esc(post.text).replace(/\n/g,'<br>')}</div>`:''}
+      ${post.image?`<img src="${post.image}" class="post-image" onclick="openPost('${post.id}')" loading="lazy">`:''}
+      <div class="post-actions">
+        <button class="post-action ${isLiked?'liked':''}" onclick="toggleLike('${post.id}')">
+          <svg width="16" height="16" fill="${isLiked?'currentColor':'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+          ${likes.length||''}
+        </button>
+        <button class="post-action" onclick="openPost('${post.id}')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          ${comments.length||''}
+        </button>
+        <button class="post-action" onclick="sharePost('${post.id}')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function openPost(postId){
+  const posts=getPosts();
+  const post=posts.find(p=>p.id===postId);
+  if(!post)return;
+  const body=document.getElementById('post-modal-body');
+  body.innerHTML=renderPostCard(post,true)+renderCommentsSection(postId);
+  openModal('post-modal');
+}
+
+function renderCommentsSection(postId){
+  const comments=getComments().filter(c=>c.postId===postId).sort((a,b)=>a.createdAt-b.createdAt);
+  const users=getUsers();
+  const commentCards=comments.map(c=>{
+    const a=users.find(u=>u.id===c.userId);
+    if(!a)return'';
+    const likes=getLikes().filter(l=>l.postId==='comment_'+c.id);
+    const isLiked=likes.some(l=>l.userId===currentUser.id);
+    return`<div class="comment">
+      ${avatarHTML(a,'xs')}
+      <div class="comment-body">
+        <div class="comment-header">
+          <span class="comment-name">${esc(a.name)}</span>
+          <span class="comment-handle">@${a.username}</span>
+          <span class="post-time">· ${timeAgo(c.createdAt)}</span>
+        </div>
+        <div class="comment-text">${esc(c.text)}</div>
+        <button class="comment-action ${isLiked?'liked':''}" onclick="likeComment('${c.id}','${postId}')">
+          <svg width="12" height="12" fill="${isLiked?'currentColor':'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+          ${likes.length||'Like'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+  return`<div style="padding:0 20px">
+    <div style="font-size:13px;color:var(--text3);font-weight:500;padding:12px 0;border-bottom:1px solid var(--border)">${comments.length} comment${comments.length!==1?'s':''}</div>
+    <div>${commentCards||'<p style="color:var(--text3);font-size:14px;padding:16px 0">No comments yet. Be the first!</p>'}</div>
+    <div style="display:flex;gap:10px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--border)">
+      ${avatarHTML(currentUser,'xs')}
+      <div style="flex:1;display:flex;gap:8px">
+        <input type="text" id="comment-input-${postId}" placeholder="Add a comment..." style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r3);padding:8px 14px;color:var(--text);font-size:14px;outline:none" onkeydown="if(event.key==='Enter')submitComment('${postId}')">
+        <button class="btn btn-primary btn-sm" onclick="submitComment('${postId}')">Post</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function submitComment(postId){
+  const input=document.getElementById('comment-input-'+postId);
+  const text=input.value.trim();
+  if(!text)return;
+  const comments=getComments();
+  const comment={id:uid(),postId,userId:currentUser.id,text,createdAt:now()};
+  comments.push(comment);saveComments(comments);
+  // notify post author
+  const post=getPosts().find(p=>p.id===postId);
+  if(post&&post.userId!==currentUser.id){
+    addNotification(post.userId,'comment',`${currentUser.name} commented on your post`,postId);
+  }
+  input.value='';
+  openPost(postId);
+  renderFeed();
+  showToast('Comment added!','success');
+}
+
+function likeComment(commentId,postId){
+  const likes=getLikes();
+  const key='comment_'+commentId;
+  const idx=likes.findIndex(l=>l.postId===key&&l.userId===currentUser.id);
+  if(idx>-1)likes.splice(idx,1);
+  else likes.push({postId:key,userId:currentUser.id});
+  saveLikes(likes);
+  openPost(postId);
+}
+
+// ═══════════════════════════════════════════════
+//  LIKES & BOOKMARKS
+// ═══════════════════════════════════════════════
+function toggleLike(postId){
+  const likes=getLikes();
+  const idx=likes.findIndex(l=>l.postId===postId&&l.userId===currentUser.id);
+  if(idx>-1){likes.splice(idx,1);}
+  else{
+    likes.push({postId,userId:currentUser.id});
+    const post=getPosts().find(p=>p.id===postId);
+    if(post&&post.userId!==currentUser.id){
+      addNotification(post.userId,'like',`${currentUser.name} liked your post`,postId);
+    }
+  }
+  saveLikes(likes);
+  renderFeed();
+  if(document.getElementById('post-modal').classList.contains('open')){
+    // refresh modal if open
+    const body=document.getElementById('post-modal-body');
+    if(body.querySelector('#post-'+postId)){openPost(postId);}
+  }
+}
+
+function bookmarkPost(postId){
+  const bookmarks=getBookmarks();
+  const idx=bookmarks.findIndex(b=>b.postId===postId&&b.userId===currentUser.id);
+  if(idx>-1){bookmarks.splice(idx,1);showToast('Removed from bookmarks');}
+  else{bookmarks.push({postId,userId:currentUser.id,createdAt:now()});showToast('Bookmarked! ✓','success');}
+  saveBookmarks(bookmarks);
+  renderFeed();
+}
+
+function deletePost(postId){
+  let posts=getPosts();
+  posts=posts.filter(p=>p.id!==postId);
+  savePosts(posts);
+  let comments=getComments();
+  comments=comments.filter(c=>c.postId!==postId);
+  saveComments(comments);
+  let likes=getLikes();
+  likes=likes.filter(l=>l.postId!==postId);
+  saveLikes(likes);
+  renderFeed();
+  if(document.getElementById('post-modal').classList.contains('open'))closeModal('post-modal');
+  showToast('Post deleted');
+}
+
+function sharePost(postId){
+  navigator.clipboard?.writeText(window.location.href+'#post-'+postId).then(()=>showToast('Link copied!','success')).catch(()=>showToast('Link copied!','success'));
+}
+
+function copyLink(postId){
+  navigator.clipboard?.writeText(window.location.href+'#post-'+postId).then(()=>showToast('Link copied!','success')).catch(()=>{});
+}
+
+// ═══════════════════════════════════════════════
+//  FOLLOW SYSTEM
+// ═══════════════════════════════════════════════
+function isFollowing(targetId){
+  return getFollows().some(f=>f.followerId===currentUser.id&&f.followingId===targetId);
+}
+function followersCount(userId){return getFollows().filter(f=>f.followingId===userId).length}
+function followingCount(userId){return getFollows().filter(f=>f.followerId===userId).length}
+
+function toggleFollow(targetId){
+  const follows=getFollows();
+  const idx=follows.findIndex(f=>f.followerId===currentUser.id&&f.followingId===targetId);
+  if(idx>-1){
+    follows.splice(idx,1);
+    showToast('Unfollowed');
+  } else {
+    follows.push({followerId:currentUser.id,followingId:targetId,createdAt:now()});
+    addNotification(targetId,'follow',`${currentUser.name} started following you`,null);
+    showToast('Following! 👋','success');
+  }
+  saveFollows(follows);
+  if(currentProfileId)renderProfile(currentProfileId);
+  renderSuggestions();
+  renderFeed();
+}
+
+// ═══════════════════════════════════════════════
+//  PROFILE
+// ═══════════════════════════════════════════════
+function viewProfile(userId){
+  currentProfileId=userId;
+  navigate('profile',userId);
+}
+
+function renderProfile(userId){
+  const users=getUsers();
+  const user=users.find(u=>u.id===userId);
+  if(!user){document.getElementById('profile-content').innerHTML='<div class="empty-state"><p>User not found</p></div>';return}
+  const isOwnProfile=userId===currentUser.id;
+  const following=isFollowing(userId);
+  const posts=getPosts().filter(p=>p.userId===userId).sort((a,b)=>b.createdAt-a.createdAt);
+  const [c1,c2]=userColor(userId);
+  const postCount=posts.length;
+  const follCount=followersCount(userId);
+  const folwCount=followingCount(userId);
+  document.getElementById('profile-content').innerHTML=`
+    <div class="profile-banner" style="background:linear-gradient(135deg,${c1}33,${c2}22,#0a0a0f)"></div>
+    <div class="profile-info">
+      <div class="profile-avatar-wrap">
+        <div class="avatar av-xl" style="background:linear-gradient(135deg,${c1},${c2});border:3px solid var(--bg)">${initials(user.name)}</div>
+        ${isOwnProfile
+          ?`<button class="btn btn-ghost" onclick="openEditProfile()">Edit Profile</button>`
+          :`<button class="btn ${following?'btn-following':'btn-follow'}" onclick="toggleFollow('${userId}')">${following?'Following':'Follow'}</button>`
+        }
+      </div>
+      <div class="profile-name">${esc(user.name)}</div>
+      <div class="profile-handle">@${user.username}</div>
+      ${user.bio?`<div class="profile-bio">${esc(user.bio)}</div>`:''}
+      <div style="display:flex;gap:16px;font-size:13px;color:var(--text2);margin-bottom:14px">
+        ${user.location?`<span>📍 ${esc(user.location)}</span>`:''}
+        ${user.website?`<a href="${esc(user.website)}" target="_blank" style="color:var(--accent2)">🔗 Website</a>`:''}
+        <span>📅 Joined ${new Date(user.createdAt).toLocaleDateString('en',{month:'long',year:'numeric'})}</span>
+      </div>
+      <div class="profile-stats">
+        <div class="profile-stat"><div class="num">${postCount}</div><div class="lbl">Posts</div></div>
+        <div class="profile-stat" style="cursor:pointer" onclick="showFollowList('${userId}','followers')"><div class="num">${follCount}</div><div class="lbl">Followers</div></div>
+        <div class="profile-stat" style="cursor:pointer" onclick="showFollowList('${userId}','following')"><div class="num">${folwCount}</div><div class="lbl">Following</div></div>
+      </div>
+    </div>
+    <div style="padding:0">
+      ${posts.length===0
+        ?`<div class="empty-state"><svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><p>No posts yet</p></div>`
+        :posts.map(p=>renderPostCard(p)).join('')
+      }
+    </div>`;
+}
+
+function openEditProfile(){
+  const u=currentUser;
+  document.getElementById('edit-name').value=u.name;
+  document.getElementById('edit-bio').value=u.bio||'';
+  document.getElementById('edit-location').value=u.location||'';
+  document.getElementById('edit-website').value=u.website||'';
+  openModal('edit-profile-modal');
+}
+
+function saveProfile(){
+  const name=document.getElementById('edit-name').value.trim();
+  if(!name){showToast('Name cannot be empty','error');return}
+  const users=getUsers();
+  const idx=users.findIndex(u=>u.id===currentUser.id);
+  users[idx].name=name;
+  users[idx].bio=document.getElementById('edit-bio').value.trim();
+  users[idx].location=document.getElementById('edit-location').value.trim();
+  users[idx].website=document.getElementById('edit-website').value.trim();
+  saveUsers(users);
+  currentUser=users[idx];
+  DB.set('session',currentUser.id);
+  closeModal('edit-profile-modal');
+  updateSidebar();
+  renderProfile(currentUser.id);
+  showToast('Profile updated!','success');
+}
+
+function showFollowList(userId,type){
+  const follows=getFollows();
+  const users=getUsers();
+  let ids=type==='followers'
+    ?follows.filter(f=>f.followingId===userId).map(f=>f.followerId)
+    :follows.filter(f=>f.followerId===userId).map(f=>f.followingId);
+  const list=ids.map(id=>users.find(u=>u.id===id)).filter(Boolean);
+  const body=document.getElementById('post-modal-body');
+  const title=type==='followers'?'Followers':'Following';
+  body.innerHTML=`<div style="padding:0">
+    <div style="padding:16px 20px;font-weight:600;font-size:15px;border-bottom:1px solid var(--border)">${title} (${list.length})</div>
+    ${list.length===0?`<div class="empty-state"><p>No ${title.toLowerCase()} yet</p></div>`
+    :list.map(u=>`<div style="display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border)">
+      <div onclick="closeModal('post-modal');viewProfile('${u.id}')" style="cursor:pointer">${avatarHTML(u,'md')}</div>
+      <div style="flex:1;cursor:pointer" onclick="closeModal('post-modal');viewProfile('${u.id}')">
+        <div style="font-weight:600">${esc(u.name)}</div>
+        <div style="font-size:13px;color:var(--text3)">@${u.username}</div>
+        ${u.bio?`<div style="font-size:13px;color:var(--text2);margin-top:2px">${esc(u.bio.slice(0,80))}${u.bio.length>80?'...':''}</div>`:''}
+      </div>
+      ${u.id!==currentUser.id?`<button class="btn btn-sm ${isFollowing(u.id)?'btn-following':'btn-follow'}" onclick="toggleFollow('${u.id}')">${isFollowing(u.id)?'Following':'Follow'}</button>`:''}
+    </div>`).join('')}
+  </div>`;
+  document.getElementById('post-modal').querySelector('.modal-title').textContent=title;
+  openModal('post-modal');
+}
+
+// ═══════════════════════════════════════════════
+//  EXPLORE / SEARCH
+// ═══════════════════════════════════════════════
+function renderExplore(){
+  const q=(document.getElementById('search-input')||{}).value||'';
+  if(!q)renderTrending2();else doSearch();
+}
+
+function renderTrending2(){
+  const container=document.getElementById('explore-container');
+  const posts=getPosts().sort((a,b)=>{
+    const al=getLikes().filter(l=>l.postId===a.id).length;
+    const bl=getLikes().filter(l=>l.postId===b.id).length;
+    return bl-al;
+  }).slice(0,10);
+  container.innerHTML=`<div style="padding:16px 20px;font-size:13px;color:var(--text3);font-weight:500;border-bottom:1px solid var(--border)">TRENDING POSTS</div>`+
+    (posts.length===0?`<div class="empty-state"><p>No posts yet</p></div>`:posts.map(p=>renderPostCard(p)).join(''));
+}
+
+function doSearch(){
+  const q=(document.getElementById('search-input')||{}).value?.trim().toLowerCase()||'';
+  const container=document.getElementById('explore-container');
+  if(!q){renderTrending2();return}
+  const users=getUsers().filter(u=>u.username.includes(q)||u.name.toLowerCase().includes(q));
+  const posts=getPosts().filter(p=>p.text.toLowerCase().includes(q)).sort((a,b)=>b.createdAt-a.createdAt);
+  let html='';
+  if(users.length){
+    html+=`<div style="padding:14px 20px;font-size:13px;color:var(--text3);font-weight:500;border-bottom:1px solid var(--border)">PEOPLE</div>`;
+    html+=users.map(u=>`<div style="display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border)">
+      <div onclick="viewProfile('${u.id}')" style="cursor:pointer">${avatarHTML(u,'md')}</div>
+      <div style="flex:1;cursor:pointer" onclick="viewProfile('${u.id}')">
+        <div style="font-weight:600">${esc(u.name)}</div>
+        <div style="font-size:13px;color:var(--text3)">@${u.username}</div>
+        ${u.bio?`<div style="font-size:13px;color:var(--text2)">${esc(u.bio.slice(0,80))}</div>`:''}
+      </div>
+      ${u.id!==currentUser.id?`<button class="btn btn-sm ${isFollowing(u.id)?'btn-following':'btn-follow'}" onclick="toggleFollow('${u.id}')">${isFollowing(u.id)?'Following':'Follow'}</button>`:''}
+    </div>`).join('');
+  }
+  if(posts.length){
+    html+=`<div style="padding:14px 20px;font-size:13px;color:var(--text3);font-weight:500;border-bottom:1px solid var(--border)">POSTS</div>`;
+    html+=posts.map(p=>renderPostCard(p)).join('');
+  }
+  if(!users.length&&!posts.length){
+    html=`<div class="empty-state"><svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>No results for "${esc(q)}"</p></div>`;
+  }
+  container.innerHTML=html;
+}
+
+// ═══════════════════════════════════════════════
+//  NOTIFICATIONS
+// ═══════════════════════════════════════════════
+function addNotification(userId,type,text,postId){
+  const notifs=getNotifications();
+  notifs.unshift({id:uid(),userId,type,text,postId,read:false,createdAt:now()});
+  saveNotifications(notifs.slice(0,100));
+  if(userId===currentUser.id)updateNotifBadge();
+}
+
+function updateNotifBadge(){
+  const count=getNotifications().filter(n=>n.userId===currentUser.id&&!n.read).length;
+  const badge=document.getElementById('notif-badge');
+  badge.style.display=count?'flex':'none';
+  badge.textContent=count>9?'9+':count;
+}
+
+function markAllRead(){
+  const notifs=getNotifications().map(n=>n.userId===currentUser.id?{...n,read:true}:n);
+  saveNotifications(notifs);
+  renderNotifications();
+  updateNotifBadge();
+}
+
+function renderNotifications(){
+  const notifs=getNotifications().filter(n=>n.userId===currentUser.id).sort((a,b)=>b.createdAt-a.createdAt);
+  const container=document.getElementById('notif-container');
+  if(!notifs.length){
+    container.innerHTML=`<div class="empty-state"><svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg><p>No notifications yet</p></div>`;
+    return;
+  }
+  const icons={like:'❤️',follow:'👤',comment:'💬'};
+  const iconClass={like:'like',follow:'follow',comment:'comment'};
+  container.innerHTML=notifs.map(n=>`<div class="notif" style="${n.read?'':'background:rgba(124,106,247,0.04);border-radius:var(--r2);margin:4px 0;padding:12px'}" onclick="${n.postId?`openPost('${n.postId}')`:''}${n.type==='follow'?`;viewProfile('');`:''}">
+    <div class="notif-icon ${iconClass[n.type]||'follow'}" style="font-size:18px">${icons[n.type]||'🔔'}</div>
+    <div style="flex:1">
+      <div class="notif-text">${esc(n.text)}</div>
+      <div class="notif-time">${timeAgo(n.createdAt)}</div>
+    </div>
+    ${!n.read?`<div style="width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:4px"></div>`:''}
+  </div>`).join('');
+  // mark as read after viewing
+  const notifs2=getNotifications().map(n=>n.userId===currentUser.id?{...n,read:true}:n);
+  saveNotifications(notifs2);
+  updateNotifBadge();
+}
+
+// ═══════════════════════════════════════════════
+//  BOOKMARKS
+// ═══════════════════════════════════════════════
+function renderBookmarks(){
+  const bookmarks=getBookmarks().filter(b=>b.userId===currentUser.id).sort((a,b)=>b.createdAt-a.createdAt);
+  const posts=getPosts();
+  const container=document.getElementById('bookmarks-container');
+  if(!bookmarks.length){
+    container.innerHTML=`<div class="empty-state"><svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg><p>No bookmarks yet</p><small>Bookmark posts to save them here</small></div>`;
+    return;
+  }
+  const html=bookmarks.map(b=>{
+    const post=posts.find(p=>p.id===b.postId);
+    return post?renderPostCard(post):'';
+  }).join('');
+  container.innerHTML=html;
+}
+
+// ═══════════════════════════════════════════════
+//  RIGHT SIDEBAR WIDGETS
+// ═══════════════════════════════════════════════
+function renderSuggestions(){
+  const users=getUsers().filter(u=>u.id!==currentUser.id&&!isFollowing(u.id)).slice(0,4);
+  const container=document.getElementById('suggestions-container');
+  if(!users.length){container.innerHTML='<p style="font-size:13px;color:var(--text3)">You\'re following everyone!</p>';return}
+  container.innerHTML=users.map(u=>`<div class="suggest-row">
+    <div onclick="viewProfile('${u.id}')" style="cursor:pointer">${avatarHTML(u,'sm')}</div>
+    <div class="suggest-info" onclick="viewProfile('${u.id}')" style="cursor:pointer">
+      <div class="suggest-name">${esc(u.name)}</div>
+      <div class="suggest-handle">@${u.username}</div>
+    </div>
+    <button class="btn btn-follow btn-sm" onclick="toggleFollow('${u.id}')">Follow</button>
+  </div>`).join('');
+}
+
+function renderTrending(){
+  const topics=['#JavaScript','#WebDev','#CSS','#OpenSource','#TypeScript','#React','#BuildInPublic','#100DaysOfCode'];
+  const container=document.getElementById('trending-container');
+  container.innerHTML=topics.map((t,i)=>`<div style="margin-bottom:10px">
+    <div style="font-size:12px;color:var(--text3)">${i+1} · Trending</div>
+    <div class="tag" onclick="searchTag('${t}')">${t}</div>
+    <div style="font-size:11px;color:var(--text3);margin-top:2px">${Math.floor(Math.random()*5000+500)} posts</div>
+  </div>`).join('');
+}
+
+function searchTag(tag){
+  navigate('explore');
+  setTimeout(()=>{
+    const el=document.getElementById('search-input');
+    if(el){el.value=tag.replace('#','');doSearch();}
+  },100);
+}
+
+// ═══════════════════════════════════════════════
+//  MODALS & DROPDOWNS
+// ═══════════════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+document.addEventListener('click',e=>{
+  if(e.target.closest('.modal-overlay')===document.querySelector('.modal-overlay.open')&&!e.target.closest('.modal')){
+    document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'));
+  }
+  if(!e.target.closest('.relative'))closeMenus();
+  if(!e.target.closest('#sidebar')&&!e.target.closest('#mob-menu-btn')&&!e.target.closest('#mob-menu-btn2')){
+    document.getElementById('sidebar').classList.remove('open');
+  }
+});
+
+function togglePostMenu(postId,e){
+  e.stopPropagation();
+  closeMenus();
+  const menu=document.getElementById('menu-'+postId);
+  if(menu)menu.style.display=menu.style.display==='none'?'block':'none';
+}
+
+function closeMenus(){
+  document.querySelectorAll('.dropdown').forEach(d=>d.style.display='none');
+}
+
+// ═══════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════
+function showToast(msg,type=''){
+  const t=document.createElement('div');
+  t.className='toast'+(type?' '+type:'');
+  t.textContent=msg;
+  document.getElementById('toastContainer').appendChild(t);
+  requestAnimationFrame(()=>{t.classList.add('show')});
+  setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300)},2800);
+}
+
+// ═══════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════
+function esc(s){
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+(function init(){
+  seedIfNeeded();
+  const sessionId=DB.get('session');
+  if(sessionId){
+    const users=getUsers();
+    const user=users.find(u=>u.id===sessionId);
+    if(user){loginAs(user);return}
+  }
+  // show auth
+  document.getElementById('auth-page').style.display='flex';
+})();
+
+// keyboard shortcut: press N to compose
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'));}
+  if(e.key==='n'&&!e.target.matches('input,textarea')&&currentUser){
+    navigate('home');
+    setTimeout(()=>document.getElementById('compose-text')?.focus(),100);
+  }
+});
+</script>
+</body>
+</html>
